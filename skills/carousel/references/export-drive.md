@@ -5,21 +5,23 @@ Only export after the user says yes.
 ## Layout in Drive
 
 ```
-YG Carousels/                 1t_mZQemdr2k7LijC-4xfsIdZaYvU3HkK
+<Client> Carousels/           folder ID in client.md → "Drive export folder"
   Carousel 1/  Slide 1.jpg, Slide 2.jpg, …
   Carousel 2/
   …
 ```
 
-Each Figma row is one carousel folder. Slides are 1080 × 1350 JPEGs; story frames are 1080 × 1920.
+Each carousel gets its own folder. Slides are 1080 × 1350 JPEGs; story frames are 1080 × 1920.
+
+If `client.md` has no Drive folder, ask the user for one. If they want a new one, create `<Client> Carousels` with `create_file` (`contentMimeType: application/vnd.google-apps.folder`) where they say, and save its ID in `client.md`.
 
 ## New carousel
 
 1. Make a full-size strip (recipe E) and split it into slides:
    `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/split_strip.py strip.png <n> out/c<N>`
    This writes `out/c<N>/Slide 1.jpg` and so on.
-2. Find the highest "Carousel N" folder: `search_files` with `parentId = '1t_mZQemdr2k7LijC-4xfsIdZaYvU3HkK' and mimeType = 'application/vnd.google-apps.folder'`.
-3. Create "Carousel N+1" with `create_file` (`contentMimeType: application/vnd.google-apps.folder`, `parentId` set to the root above).
+2. Find the highest "Carousel N" folder: `search_files` with `parentId = '<client folder ID>' and mimeType = 'application/vnd.google-apps.folder'`.
+3. Create "Carousel N+1" with `create_file` (`contentMimeType: application/vnd.google-apps.folder`, `parentId` set to the client folder).
 4. Upload each slide with `create_file`:
    - `title: "Slide K.jpg"`, `contentMimeType: image/jpeg`, `disableConversionToGoogleType: true`
    - `base64Content: "sha256:<sha256 of the file>:<absolute path>"` (get the hash with `shasum -a 256`)

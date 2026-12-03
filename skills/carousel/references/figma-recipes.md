@@ -1,6 +1,6 @@
 # Figma recipes
 
-Tested on the YG Carousels file. Each block is the `code` for one `use_figma` call: plain JS with top-level `await` and `return`.
+Tested on a live carousel file. Each block is the `code` for one `use_figma` call: plain JS with top-level `await` and `return`.
 
 Rules that prevent most failures:
 - Load the `figma-use` skill first. Pass `skillNames: "figma-use,figma-generate-design"` on every call that changes the file.
@@ -29,7 +29,8 @@ Pass an array of slide objects. Each slide gets a frame with its background and 
 
 ```js
 const ROW_Y = 20000, LETTER = 'K';                 // from recipe A
-const RED = {r:0.878,g:0.086,b:0.118}, INK = {r:0.071,g:0.071,b:0.071}, CREAM = {r:0.953,g:0.922,b:0.796};
+// Client colours from DESIGN.md, as 0–1 values (hex / 255). Example values:
+const ACCENT = {r:0.878,g:0.086,b:0.118}, INK = {r:0.071,g:0.071,b:0.071}, BG = {r:0.953,g:0.922,b:0.796};
 
 async function text(parent, s, x, y, w, size, family, style, color, opts = {}) {
   await figma.loadFontAsync({family, style});
@@ -55,8 +56,8 @@ const photo = (p, x, y, w, h, name) => rect(p, x, y, w, h, {r:0.85,g:0.85,b:0.85
 
 const out = [];
 const slides = [
-  { n: 1, name: 'Cover', bg: RED },
-  { n: 2, name: 'The Setup', bg: CREAM },
+  { n: 1, name: 'Cover', bg: ACCENT },
+  { n: 2, name: 'The Setup', bg: BG },
 ];
 for (const s of slides) {
   const f = figma.createFrame();
@@ -67,7 +68,7 @@ for (const s of slides) {
 }
 // Then, per slide, for example:
 // const f = await figma.getNodeByIdAsync(out[0]);
-// await text(f, 'EVERY BRAND YOU LOVE IS GETTING WORSE.', 72, 140, 936, 120, 'Inter', 'Black', CREAM, {lh: 92});
+// await text(f, 'EVERY BRAND YOU LOVE IS GETTING WORSE.', 72, 140, 936, 120, 'Inter', 'Black', BG, {lh: 92}   // use the client's display font);
 // photo(f, 72, 760, 936, 520, 'Amazon box');
 return { frames: out };
 ```
@@ -133,17 +134,17 @@ async function swap(id, hash) {
 
 When an image has no slot yet, create one first inside a temporary frame named `tmp-upload` at x = -4000. Read the hash, apply it with `swap()`, and delete `tmp-upload` at the end.
 
-### D2. Reuse our brand photos
+### D2. Reuse the client's own photos
 
-Frame `44:2` ("07 Brands We Built") holds one named image per client brand: `Brand · puddles`, `plati`, `sharmeeli`, `orbe`, `bali`, `juicy`, `insage`, `shuette`, `lumired`, `wildin`, `aunty` and `nuraz`. Frame `96:102` ("D08 Our Work") holds four more, unnamed.
+When `client.md` → "Photo library" names a frame with the client's images, list them and reuse their hashes instead of uploading again:
 
 ```js
-const src = await figma.getNodeByIdAsync('44:2');   // or '96:102'
+const src = await figma.getNodeByIdAsync('FRAME_ID');   // from client.md
 const imgs = src.findAll(n => 'fills' in n && Array.isArray(n.fills) && n.fills.some(p => p.type === 'IMAGE'));
 return imgs.map(n => ({ id: n.id, name: n.name, parent: n.parent.name,
   hash: n.fills.find(p => p.type === 'IMAGE').imageHash }));
 ```
-Then use `swap(slotId, hash)`. Check which brand each image shows with a screenshot before using it. Never use Gutly or Franken's.
+Then use `swap(slotId, hash)`. Check what each image shows with a screenshot before using it. Never use anything under "Banned" in `client.md`.
 
 ## E. Strip image of all slides (for review or export)
 
@@ -167,6 +168,40 @@ Delete the strip afterwards:
 ```js
 const n = await figma.getNodeByIdAsync('STRIP_ID'); if (n && n.name.startsWith('tmp-')) n.remove(); return 'ok';
 ```
+
+## G. Measure past work (client study)
+
+Counts colours, fonts and text sizes across the client's existing slides. Put the client's frame IDs in `IDS`, or leave it empty and set `NAME` to a frame-name prefix (for example `'K'` for the K row). Read-only.
+
+```js
+const IDS = [];            // e.g. ['129:2', '129:40']
+const NAME = '';           // or a frame-name prefix
+let frames = [];
+if (IDS.length) { for (const id of IDS) frames.push(await figma.getNodeByIdAsync(id)); }
+else frames = figma.currentPage.children.filter(n => n.type === 'FRAME' && n.name.startsWith(NAME) && /^[A-Z]\d\d /.test(n.name));
+const hex = c => '#' + [c.r,c.g,c.b].map(v => Math.round(v*255).toString(16).padStart(2,'0')).join('').toUpperCase();
+const bg = {}, fill = {}, textCol = {}, fonts = {}, sizes = {};
+const add = (o, k, w = 1) => { o[k] = (o[k] || 0) + w; };
+for (const f of frames) {
+  for (const p of (f.fills || [])) if (p.type === 'SOLID' && p.visible !== false) add(bg, hex(p.color));
+  for (const n of f.findAll(() => true)) {
+    if (n.type === 'TEXT') {
+      for (const s of n.getStyledTextSegments(['fontName','fontSize','fills'])) {
+        const len = s.end - s.start;
+        add(fonts, s.fontName.family + ' ' + s.fontName.style, len);
+        add(sizes, Math.round(s.fontSize), len);
+        for (const p of s.fills) if (p.type === 'SOLID') add(textCol, hex(p.color), len);
+      }
+    } else if ('fills' in n && Array.isArray(n.fills)) {
+      for (const p of n.fills) if (p.type === 'SOLID' && p.visible !== false) add(fill, hex(p.color), n.width * n.height / 1e4);
+    }
+  }
+}
+const top = (o, k = 10) => Object.entries(o).sort((a,b) => b[1]-a[1]).slice(0, k).map(([a,b]) => `${a} ×${Math.round(b)}`);
+return { slides: frames.length, background: top(bg), shapeFills: top(fill), textColours: top(textCol), fonts: top(fonts, 14), textSizes: top(sizes, 14) };
+```
+
+Numbers are weighted: text by character count, shapes by area. Read them with `client-study.md` → "Reading the numbers", then confirm with screenshots.
 
 ## F. Clean up before you finish
 

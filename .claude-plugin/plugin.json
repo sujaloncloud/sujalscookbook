@@ -1,9 +1,9 @@
 {
-  "name": "yg-carousel",
-  "version": "1.0.0",
-  "description": "Give a source link and a Pinterest pin; Claude builds a finished SimplePlan Media Instagram carousel in the YG Carousels Figma file through the Figma MCP, checks it against the team's review rules, and exports it to Google Drive on request.",
+  "name": "sujalscookbook",
+  "version": "2.0.0",
+  "description": "Instagram carousels for any client, built in Figma through the Figma MCP. Claude asks who the carousel is for and what was made for them before, studies that work into an Open Design DESIGN.md, then builds the carousel from a source link and a Pinterest pin.",
   "author": {
-    "name": "SimplePlan Media"
+    "name": "Sujal"
   },
-  "keywords": ["figma", "carousel", "instagram", "simpleplan"]
+  "keywords": ["figma", "carousel", "instagram", "open-design", "design-md"]
 }

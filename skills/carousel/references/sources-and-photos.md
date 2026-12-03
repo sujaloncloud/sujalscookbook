@@ -16,7 +16,7 @@ Find a specific quote or number in the saved file with `grep -n`. Don't rely on 
 
 Priority for a slide about a brand:
 1. **The user's photo**, if one was attached for that slide.
-2. **Our brand photos**, if the notes say "use our brand pictures" or "use our brand examples". Clone the image fill from Figma frames `44:2` or `96:102` (recipe D2). Never use Gutly or Franken's.
+2. **The client's own photos**, for slides about the client or its products: the frames or folders in `client.md` → "Photo library" (recipe D2), or images from their past carousels, website or Instagram.
 3. **The brand's own image**: the `og:image` on its website or product page:
    ```bash
    curl -sL -A "Mozilla/5.0" https://brand.com | grep -oE '<meta[^>]+og:image[^>]+>' | head -1

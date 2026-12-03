@@ -6,9 +6,9 @@ Save the filled copy as `style-spec.md` next to the pin images. Measure from the
 Pin: <link>      Slides in pin: <n>      Textured: yes / no
 
 Background:   <colour or paper / photo / split>
-Colour roles: main <hex> → brand red? | text <hex> | accent <hex>
-Headline:     <font from brand.md> <weight> ~<px> <case> <tracking> <alignment>
-Body:         <font> <weight> ~<px> <line height>
+Colour roles: background <hex> → client <role> | text <hex> → client ink | accent <hex> → client accent
+Headline:     <pin font → client display font from DESIGN.md> <weight> ~<px> <case> <tracking> <alignment>
+Body:         <pin font → client body font> <weight> ~<px> <line height>
 Extras:       <script word / numbers / labels: font + size>
 Grid:         margins <px>, columns <n>, where the headline sits, where the photo sits
 Photos:       <full-bleed / framed / circle / polaroid / cut-out>, colour or b&w, filters

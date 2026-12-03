@@ -1,13 +1,13 @@
 {
-  "name": "simpleplan",
+  "name": "sujalscookbook",
   "owner": {
-    "name": "SimplePlan Media"
+    "name": "Sujal"
   },
   "plugins": [
     {
-      "name": "yg-carousel",
+      "name": "sujalscookbook",
       "source": "./",
-      "description": "Source link + Pinterest pin in, finished SimplePlan carousel in Figma out."
+      "description": "Client + source link + Pinterest pin in, finished on-brand carousel in Figma out."
     }
   ]
 }
