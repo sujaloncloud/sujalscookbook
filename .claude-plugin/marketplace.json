@@ -1,0 +1,13 @@
+{
+  "name": "simpleplan",
+  "owner": {
+    "name": "SimplePlan Media"
+  },
+  "plugins": [
+    {
+      "name": "yg-carousel",
+      "source": "./",
+      "description": "Source link + Pinterest pin in, finished SimplePlan carousel in Figma out."
+    }
+  ]
+}
